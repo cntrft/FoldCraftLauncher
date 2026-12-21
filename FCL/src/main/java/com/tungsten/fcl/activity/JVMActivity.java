@@ -125,6 +125,11 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
         if (menuType == MenuType.GAME && getIntent().getBooleanExtra("useSurfaceView", false)) {
             ViewGroup container = (ViewGroup) texture.getParent();
             SurfaceView view = new SurfaceView(this);
+            try {
+                android.system.Os.setenv("FCL_SURFACE_VIEW", "1", true);
+            } catch (android.system.ErrnoException e) {
+                Logging.LOG.log(Level.WARNING, "Cannot enable SurfaceView EGL recovery", e);
+            }
             // Keep the native window used by Vulkan/SDL while DeX hides the task.
             if (Build.VERSION.SDK_INT >= 34) {
                 view.setSurfaceLifecycle(SurfaceView.SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT);
