@@ -1,4 +1,5 @@
 <resources>
     <string name="surface_view_title">Use SurfaceView</string>
     <string name="surface_view_desc">Experimental. Applies on next launch. Input magnifier unavailable. Disable if the screen is black or rotated.</string>
+    <string name="ms_client_missing">Microsoft sign-in requires an application ID. Configure OAUTH_API_KEY and rebuild the launcher.</string>
 </resources>

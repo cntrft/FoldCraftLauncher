@@ -114,6 +114,13 @@ class CreateAccountDialog : FCLDialog, View.OnClickListener {
     }
 
     private fun login() {
+        if (factory is MicrosoftAccountFactory) {
+            val clientId = context.getString(R.string.oauth_api_key).trim()
+            if (clientId.isEmpty() || clientId == "null") {
+                Toast.makeText(context, R.string.ms_client_missing, Toast.LENGTH_LONG).show()
+                return
+            }
+        }
         binding.login.isEnabled = false
         if (factory !is MicrosoftAccountFactory) {
             binding.cancel.isEnabled = false

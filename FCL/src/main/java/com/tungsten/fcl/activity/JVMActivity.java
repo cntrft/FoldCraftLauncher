@@ -125,6 +125,10 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
         if (menuType == MenuType.GAME && getIntent().getBooleanExtra("useSurfaceView", false)) {
             ViewGroup container = (ViewGroup) texture.getParent();
             SurfaceView view = new SurfaceView(this);
+            // Keep the native window used by Vulkan/SDL while DeX hides the task.
+            if (Build.VERSION.SDK_INT >= 34) {
+                view.setSurfaceLifecycle(SurfaceView.SURFACE_LIFECYCLE_FOLLOWS_ATTACHMENT);
+            }
             container.removeView(texture);
             container.addView(view, 0, texture.getLayoutParams());
             renderView = view;
@@ -364,6 +368,7 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
     private void attachGameSurface(Surface nativeSurface, @Nullable SurfaceTexture surfaceTexture, int i, int i1) {
         fclBridge.setSurfaceDestroyed(false);
         fclBridge.setSurfaceTexture(surfaceTexture);
+        Logging.LOG.info("Game output attached: " + renderView.getClass().getSimpleName() + " generation=" + generation);
         gameSurface = nativeSurface;
         applyMaxRefreshRatePolicy();
         if (isRunning) {
@@ -388,6 +393,8 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
         int width = size[0];
         int height = size[1];
         if (menuType == MenuType.GAME) {
+            // Keep keyboard focus and pointer capture, without Android's full-view tint.
+            if (Build.VERSION.SDK_INT >= 26) renderView.setDefaultFocusHighlightEnabled(false);
             menu.getInput().initExternalController(renderView);
             GameOption gameOption = new GameOption(Objects.requireNonNull(menu.getBridge()).getGameDir());
             gameOption.set("fullscreen", "false");
@@ -464,6 +471,7 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
     }
 
     private void detachGameSurface() {
+        Logging.LOG.info("Game output detached: generation=" + generation);
         generation++;
         fclBridge.setSurfaceTexture(null);
         fclBridge.setSurfaceDestroyed(true);
